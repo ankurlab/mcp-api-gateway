@@ -33,7 +33,7 @@ mcp-gateway = "mcp_gateway.config.cli:app"
 
 [dependency-groups]
 dev = [
-    "hypothesis>=6.120",
+    "hypothesis>=6.170.35",
     "mypy>=1.15",
     "pytest>=8.3",
     "pytest-asyncio>=0.25",
