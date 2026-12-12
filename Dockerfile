@@ -3,7 +3,7 @@
 
 ARG PYTHON_VERSION=3.12
 
-FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 # ---------------------------------------------------------------- builder: resolve and install deps
 FROM python:${PYTHON_VERSION}-slim AS builder
