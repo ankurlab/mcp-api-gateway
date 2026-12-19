@@ -1,0 +1,326 @@
+[
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Search books\n\nFull-text book search. Returns works with title, author_name, first_publish_year, cover_i (cover ID for https://covers.openlibrary.org/b/id/<cover_i>-M.jpg) and key (e.g. /works/OL893414W).\n\nHTTP: GET /search.json",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "fields": {
+          "default": "key,title,author_name,first_publish_year,cover_i,edition_count",
+          "description": "Comma-separated fields to return (keeps responses small).",
+          "type": "string"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "page": {
+          "default": 1,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "q": {
+          "description": "Free-text query, e.g. \"dune\".",
+          "examples": [
+            "dune"
+          ],
+          "maxLength": 200,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "openlibrary__search_books",
+    "params": [
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "q",
+        "required": false,
+        "style": "form",
+        "wire_name": "q"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "title",
+        "required": false,
+        "style": "form",
+        "wire_name": "title"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "author",
+        "required": false,
+        "style": "form",
+        "wire_name": "author"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "fields",
+        "required": false,
+        "style": "form",
+        "wire_name": "fields"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "limit",
+        "required": false,
+        "style": "form",
+        "wire_name": "limit"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "page",
+        "required": false,
+        "style": "form",
+        "wire_name": "page"
+      }
+    ],
+    "path": "/search.json",
+    "title": "Search books"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Search authors\n\nAuthor search. Each result has key (e.g. OL79034A), name, birth_date and top_work.\n\nHTTP: GET /search/authors.json",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "q": {
+          "examples": [
+            "frank herbert"
+          ],
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "required": [
+        "q"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "openlibrary__search_authors",
+    "params": [
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "q",
+        "required": true,
+        "style": "form",
+        "wire_name": "q"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "limit",
+        "required": false,
+        "style": "form",
+        "wire_name": "limit"
+      }
+    ],
+    "path": "/search/authors.json",
+    "title": "Search authors"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get a work\n\nDescription, subjects and covers for a work, e.g. OL893414W.\n\nHTTP: GET /works/{work_id}.json",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "work_id": {
+          "examples": [
+            "OL893414W"
+          ],
+          "pattern": "^OL[0-9]+W$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_id"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "openlibrary__get_work",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "work_id",
+        "required": true,
+        "style": "simple",
+        "wire_name": "work_id"
+      }
+    ],
+    "path": "/works/{work_id}.json",
+    "title": "Get a work"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get an author\n\nBiography, birth date and links for an author, e.g. OL79034A.\n\nHTTP: GET /authors/{author_id}.json",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "author_id": {
+          "examples": [
+            "OL79034A"
+          ],
+          "pattern": "^OL[0-9]+A$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "author_id"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "openlibrary__get_author",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "author_id",
+        "required": true,
+        "style": "simple",
+        "wire_name": "author_id"
+      }
+    ],
+    "path": "/authors/{author_id}.json",
+    "title": "Get an author"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get an edition by ISBN\n\nLook up a specific edition by ISBN-10 or ISBN-13 (the API redirects to the edition record).\n\nHTTP: GET /isbn/{isbn}.json",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "isbn": {
+          "examples": [
+            "9780441013593"
+          ],
+          "pattern": "^[0-9Xx-]{10,17}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "isbn"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "openlibrary__get_edition_by_isbn",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "isbn",
+        "required": true,
+        "style": "simple",
+        "wire_name": "isbn"
+      }
+    ],
+    "path": "/isbn/{isbn}.json",
+    "title": "Get an edition by ISBN"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Browse a subject\n\nPopular works for a subject, e.g. science_fiction, love, history.\n\nHTTP: GET /subjects/{subject}.json",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "subject": {
+          "examples": [
+            "science_fiction"
+          ],
+          "pattern": "^[a-z0-9_]{2,60}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "openlibrary__get_subject",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "subject",
+        "required": true,
+        "style": "simple",
+        "wire_name": "subject"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "limit",
+        "required": false,
+        "style": "form",
+        "wire_name": "limit"
+      }
+    ],
+    "path": "/subjects/{subject}.json",
+    "title": "Browse a subject"
+  }
+]

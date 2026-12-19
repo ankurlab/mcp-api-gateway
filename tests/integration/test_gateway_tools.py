@@ -324,3 +324,15 @@ async def test_form_body_and_query_params(gateway: GatewayHarness) -> None:
     req = gateway.upstream.requests[-1]
     assert req.url.params["name"] == "Max"
     assert req.url.params["status"] == "sold"
+
+
+async def test_default_query_is_pinned(gateway: GatewayHarness) -> None:
+    url = "https://api.worldbank.org/v2/country/BD"
+    gateway.upstream.on("GET", url, lambda r: [{"page": 1}, [{"id": "BGD"}]])
+    result = await call(gateway, ["Data.Reader"], "worldbank__get_country", {"country_code": "BD"})
+    assert not result.is_error
+    assert gateway.upstream.requests[-1].url.params["format"] == "json"
+    # the pinned parameter is not part of the tool schema, so callers cannot override it
+    result = await call(gateway, ["Data.Reader"], "worldbank__get_country", {"country_code": "BD", "format": "xml"})
+    assert result.is_error
+    assert len(gateway.upstream.requests) == 1

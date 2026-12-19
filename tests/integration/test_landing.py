@@ -133,7 +133,7 @@ async def test_admin_policy_explorer(gateway: GatewayHarness) -> None:
     assert 'id="rule-no-deletes-ever"' in overview.text
     assert "tools allowed" not in overview.text  # nothing probed yet
     assert result.status_code == 200
-    assert "4 of 12 tools allowed" in result.text
+    assert "4 of 26 tools allowed" in result.text
     assert 'value="Custom.Role"' in result.text  # unknown roles stay in the free-text box
     # the explorer uses the same engine as /mcp
     from mcp_gateway.auth.principal import Principal

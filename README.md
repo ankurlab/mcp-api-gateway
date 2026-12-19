@@ -72,7 +72,7 @@ make tools         list generated tools        make explain ROLES=Pets.Reader   
 make gen-schemas   regenerate schemas/*.json   make update-golden               refresh golden tool files
 ```
 
-CLI: `uv run mcp-gateway validate | tools | explain | fetch-specs | gen-schemas | serve`.
+CLI: `uv run mcp-gateway validate | tools | explain | fetch-specs | gen-schemas | export-demo | serve`.
 
 ## Adding an API (no code changes)
 
@@ -94,13 +94,21 @@ Summary (details in [docs/entra-setup.md](docs/entra-setup.md) and [docs/operati
 6. **Assign app roles** to users or groups in Entra (Enterprise applications → your gateway → Users and groups).
 7. **Connect clients** as described in [docs/connecting-clients.md](docs/connecting-clients.md). The landing page shows ready-to-paste config.
 
+## Live demo (Cloudflare Workers)
+
+**https://mcp.demo.ankurlabs.com** is an invite-only demo (contact Ankurlabs for an access key): a playground where you sign in as a persona and watch
+tools appear, disappear and get blocked, plus a real `/mcp` endpoint for Claude, VS Code and other clients. It is
+a TypeScript edge port fed by `mcp-gateway export-demo`, so tools and policy decisions come from this repository's
+config and engine. See [demo/edge/README.md](demo/edge/README.md) (`make demo-edge`, `make demo-edge-deploy`).
+
 ## Repository layout
 
 ```
 src/mcp_gateway/   app (FastAPI + MCP low-level server), auth, policy, openapi, tools, upstream_auth, ...
 config/            gateway.yaml (+ gateway.local.yaml overlay), policies.yaml, apis/<id>/
 schemas/           JSON Schemas generated from the Pydantic config models (editor validation)
-devtools/          mock OIDC issuer, token helper, MCP client, demo script, local launcher
+devtools/          mock OIDC issuer, token helper, MCP client, demo script, local launcher, edge smoke test
+demo/              personas.yaml + edge/ (Cloudflare Worker public demo, bundle exported from config/)
 tests/             unit, integration (in-process app + MCP client), policy_cases, golden, e2e
 infra/             Terraform: bootstrap, modules, envs/dev, envs/prod
 .github/           ci, build-push, deploy, terraform-plan/apply, e2e; dependabot; CODEOWNERS

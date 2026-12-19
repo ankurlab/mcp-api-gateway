@@ -34,7 +34,7 @@ def problems(cfg_dir: Path) -> str:
 
 def test_repo_config_is_valid() -> None:
     cfg = load_config(CONFIG_DIR, env="local")
-    assert {a.config.id for a in cfg.apis} == {"open-meteo", "petstore"}
+    assert {a.config.id for a in cfg.apis} == {"open-meteo", "openlibrary", "petstore", "pokeapi", "worldbank"}
     assert cfg.gateway.auth.provider == "generic_oidc"
     assert cfg.gateway.auth.entra is None  # removed by the overlay's `null`
 
@@ -135,7 +135,8 @@ def test_disabled_api_is_skipped(cfg_dir: Path) -> None:
     edit_yaml(cfg_dir / "apis/open-meteo/api.yaml", lambda d: d.update(enabled=False))
     edit_yaml(cfg_dir / "policies.yaml", lambda d: d.update(rules=[r for r in d["rules"] if r["id"] != "weather-read"]))
     cfg = load_config(cfg_dir, env="local")
-    assert [a.config.id for a in cfg.apis] == ["petstore"]
+    assert "open-meteo" not in [a.config.id for a in cfg.apis]
+    assert "petstore" in [a.config.id for a in cfg.apis]
 
 
 def test_schemas_are_up_to_date() -> None:

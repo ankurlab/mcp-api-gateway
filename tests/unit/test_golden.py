@@ -27,9 +27,15 @@ def _compare(name: str, data: object, update: bool) -> None:
     assert json.loads(path.read_text()) == data, f"generated tools differ from {path.name}; run `make update-golden`"
 
 
-@pytest.mark.parametrize("api_id", ["open-meteo", "petstore"])
+@pytest.mark.parametrize("api_id", ["open-meteo", "petstore", "pokeapi", "worldbank", "openlibrary"])
 def test_demo_api_golden(api_id: str, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
-    for k in ("PETSTORE_BASE_URL", "OPEN_METEO_BASE_URL"):
+    for k in (
+        "PETSTORE_BASE_URL",
+        "OPEN_METEO_BASE_URL",
+        "POKEAPI_BASE_URL",
+        "WORLDBANK_BASE_URL",
+        "OPENLIBRARY_BASE_URL",
+    ):
         monkeypatch.delenv(k, raising=False)
     cfg = load_config(CONFIG_DIR, env="local")
     loaded = next(a for a in cfg.apis if a.config.id == api_id)

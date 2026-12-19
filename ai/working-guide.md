@@ -20,6 +20,10 @@ make update-golden  # after intentional changes to tool generation
 Demo users in the mock issuer login form: alice (`Weather.Reader`), bob (`Pets.Reader`), carol (`Pets.Admin`),
 dave (no roles), admin (`Gateway.Admin`, `Weather.Reader`).
 
+Edge demo: `make demo-export` after any change to `config/` or `demo/personas.yaml` (CI checks it),
+`make demo-edge` (wrangler dev on :8787), `make demo-edge-test`, `DEMO_ACCESS_KEY=... make demo-edge-smoke URL=...` (local key: `local-dev-key-0001`),
+`make demo-edge-deploy`. Playground deep links: `/?persona=erin&tool=pokeapi__get_pokemon&run=1`.
+
 ## Tests: where things go
 
 | Change | Add or extend |

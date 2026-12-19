@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schemas/api.schema.json
+id: worldbank
+display_name: "World Bank Open Data"
+description: "Country facts and development indicators (population, GDP, ...) from the World Bank (no API key)."
+enabled: true
+
+openapi:
+  # Hand-written minimal OpenAPI 3.1 subset of https://datahelpdesk.worldbank.org (checked 2026-12-19).
+  # REST Countries was the first choice, but its v3.1 endpoints now all redirect to one static file.
+  source: "openapi.yaml"
+
+upstream:
+  base_url: "${WORLDBANK_BASE_URL:-https://api.worldbank.org/v2}"
+  timeout_seconds: 15
+  default_headers: { "Accept": "application/json" }
+  default_query: { "format": "json" } # the API returns XML without it
+  allow_private_network: ${UPSTREAM_ALLOW_PRIVATE_NETWORK:-false}
+
+upstream_auth:
+  type: none
+
+tools:
+  overrides:
+    getIndicator:
+      max_tool_output_chars: 30000

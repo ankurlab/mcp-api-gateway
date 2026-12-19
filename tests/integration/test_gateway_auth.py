@@ -151,4 +151,4 @@ async def test_healthz_and_readyz(gateway: GatewayHarness) -> None:
         assert (await c.get("/healthz")).status_code == 200
         r = await c.get("/readyz")
     assert r.status_code == 200
-    assert r.json()["tools"] == 12
+    assert r.json()["tools"] == 26

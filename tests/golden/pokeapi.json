@@ -1,0 +1,216 @@
+[
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "List Pokémon (paginated)\n\nReturns a page of Pokémon names and resource URLs.\n\nHTTP: GET /api/v2/pokemon",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": 20,
+          "description": "Page size (1-100).",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Number of items to skip.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "pokeapi__list_pokemon",
+    "params": [
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "limit",
+        "required": false,
+        "style": "form",
+        "wire_name": "limit"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "offset",
+        "required": false,
+        "style": "form",
+        "wire_name": "offset"
+      }
+    ],
+    "path": "/api/v2/pokemon",
+    "title": "List Pokémon (paginated)"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get a Pokémon\n\nStats, types, abilities, sprites and moves for one Pokémon.\n\nHTTP: GET /api/v2/pokemon/{id_or_name}",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id_or_name": {
+          "description": "Numeric ID or lowercase name, e.g. 25 or \"pikachu\".",
+          "examples": [
+            "pikachu"
+          ],
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_or_name"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "pokeapi__get_pokemon",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "id_or_name",
+        "required": true,
+        "style": "simple",
+        "wire_name": "id_or_name"
+      }
+    ],
+    "path": "/api/v2/pokemon/{id_or_name}",
+    "title": "Get a Pokémon"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get a Pokémon species\n\nSpecies data such as flavor text, habitat, evolution chain and capture rate.\n\nHTTP: GET /api/v2/pokemon-species/{id_or_name}",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id_or_name": {
+          "description": "Numeric ID or lowercase name, e.g. 25 or \"pikachu\".",
+          "examples": [
+            "pikachu"
+          ],
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_or_name"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "pokeapi__get_pokemon_species",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "id_or_name",
+        "required": true,
+        "style": "simple",
+        "wire_name": "id_or_name"
+      }
+    ],
+    "path": "/api/v2/pokemon-species/{id_or_name}",
+    "title": "Get a Pokémon species"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get a type\n\nDamage relations (strong/weak against) and the Pokémon of an elemental type such as \"electric\".\n\nHTTP: GET /api/v2/type/{id_or_name}",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id_or_name": {
+          "description": "Numeric ID or lowercase name, e.g. 25 or \"pikachu\".",
+          "examples": [
+            "pikachu"
+          ],
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_or_name"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "pokeapi__get_type",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "id_or_name",
+        "required": true,
+        "style": "simple",
+        "wire_name": "id_or_name"
+      }
+    ],
+    "path": "/api/v2/type/{id_or_name}",
+    "title": "Get a type"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get an ability\n\nEffect text and the Pokémon that can have an ability such as \"static\".\n\nHTTP: GET /api/v2/ability/{id_or_name}",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id_or_name": {
+          "description": "Numeric ID or lowercase name, e.g. 25 or \"pikachu\".",
+          "examples": [
+            "pikachu"
+          ],
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id_or_name"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "pokeapi__get_ability",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "id_or_name",
+        "required": true,
+        "style": "simple",
+        "wire_name": "id_or_name"
+      }
+    ],
+    "path": "/api/v2/ability/{id_or_name}",
+    "title": "Get an ability"
+  }
+]

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schemas/api.schema.json
+id: openlibrary
+display_name: "Open Library"
+description: "Search millions of books and authors from the Internet Archive's Open Library (no API key)."
+enabled: true
+
+openapi:
+  # Hand-written minimal OpenAPI 3.1 subset of https://openlibrary.org/developers/api (checked 2026-12-19).
+  source: "openapi.yaml"
+
+upstream:
+  base_url: "${OPENLIBRARY_BASE_URL:-https://openlibrary.org}"
+  timeout_seconds: 20
+  default_headers: { "Accept": "application/json" }
+  allow_private_network: ${UPSTREAM_ALLOW_PRIVATE_NETWORK:-false}
+
+upstream_auth:
+  type: none
+
+tools:
+  overrides:
+    searchBooks:
+      max_tool_output_chars: 30000
+    searchAuthors:
+      max_tool_output_chars: 30000

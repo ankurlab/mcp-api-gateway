@@ -220,6 +220,9 @@ class UpstreamConfig(StrictModel):
     allowed_hosts: list[str] = Field(default_factory=list)
     timeout_seconds: float | None = Field(default=None, gt=0)
     default_headers: dict[str, str] = Field(default_factory=dict)
+    # Fixed query parameters added to every request (e.g. `format: json`, `api-version: 2024-01-01`).
+    # Operation parameters with the same name are removed from the tool schema, so callers cannot override them.
+    default_query: dict[str, str] = Field(default_factory=dict)
     forward_headers: list[str] = Field(default_factory=list)
     tls_verify: bool = True
     allow_private_network: bool = False

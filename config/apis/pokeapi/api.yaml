@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schemas/api.schema.json
+id: pokeapi
+display_name: "PokéAPI"
+description: "Open Pokémon data (no API key): Pokémon, species, types and abilities."
+enabled: true
+
+openapi:
+  # Hand-written minimal OpenAPI 3.1 subset of https://pokeapi.co/docs/v2 (checked 2026-12-19).
+  source: "openapi.yaml"
+
+upstream:
+  base_url: "${POKEAPI_BASE_URL:-https://pokeapi.co}"
+  timeout_seconds: 15
+  default_headers: { "Accept": "application/json" }
+  allow_private_network: ${UPSTREAM_ALLOW_PRIVATE_NETWORK:-false}
+
+upstream_auth:
+  type: none
+
+tools:
+  overrides:
+    getPokemon:
+      # A full Pokémon record is ~350 kB (mostly the move list); the cap keeps LLM context small.
+      max_tool_output_chars: 20000
+    getPokemonSpecies:
+      max_tool_output_chars: 20000
+    getType:
+      max_tool_output_chars: 60000 # ~20 kB upstream; keep it whole so damage relations stay parseable
+    getAbility:
+      max_tool_output_chars: 20000

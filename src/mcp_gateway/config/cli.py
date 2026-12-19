@@ -1,4 +1,4 @@
-"""`mcp-gateway` CLI: validate | tools | explain | fetch-specs | gen-schemas | serve."""
+"""`mcp-gateway` CLI: validate | tools | explain | fetch-specs | gen-schemas | export-demo | serve."""
 
 from __future__ import annotations
 
@@ -152,6 +152,32 @@ def gen_schemas(
     if stale:
         typer.secho(f"out of date: {', '.join(stale)} (run `make gen-schemas`)", fg=typer.colors.RED, err=True)
         raise typer.Exit(1)
+
+
+@app.command("export-demo")
+def export_demo(
+    config_dir: ConfigDir = Path("config"),
+    personas: Annotated[Path, typer.Option("--personas", help="Demo personas file")] = Path("demo/personas.yaml"),
+    out: Annotated[Path, typer.Option("--out", help="Bundle to write")] = Path("demo/edge/src/bundle.json"),
+    check: Annotated[bool, typer.Option("--check", help="Fail if the bundle is out of date")] = False,
+) -> None:
+    """Compile tools and per-persona policy decisions into the edge demo bundle (see demo/edge/README.md)."""
+    from mcp_gateway.demo.export import build_bundle, load_demo_config, render_bundle
+
+    try:
+        text = render_bundle(build_bundle(config_dir, load_demo_config(personas)))
+    except ConfigError as e:
+        typer.secho(str(e), fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from e
+    if check:
+        if not out.exists() or out.read_text() != text:
+            typer.secho(f"out of date: {out} (run `make demo-export`)", fg=typer.colors.RED, err=True)
+            raise typer.Exit(1)
+        typer.echo(f"{out} is up to date")
+        return
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text)
+    typer.echo(f"wrote {out} ({len(text) // 1024} KiB)")
 
 
 @app.command()

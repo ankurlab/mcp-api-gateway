@@ -34,6 +34,7 @@ upstream:
   allowed_hosts: ["hr.example.com"]           # default: base_url host. Redirects stay inside this list.
   timeout_seconds: 20
   default_headers: { Accept: application/json }
+  default_query: {}                           # fixed query params, e.g. { api-version: "2024-01-01" }; removed from tool schemas
   forward_headers: []                         # client HTTP headers to forward (allow-list)
   allow_private_network: false                # true for internal APIs behind a VNet
   max_concurrency: 20                         # concurrent upstream requests (default: gateway setting)
