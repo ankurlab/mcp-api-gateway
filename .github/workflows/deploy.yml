@@ -24,7 +24,7 @@ jobs:
       digest: ${{ steps.d.outputs.digest }}
     steps:
       - if: github.event_name == 'workflow_run'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: image-digest
           run-id: ${{ github.event.workflow_run.id }}
