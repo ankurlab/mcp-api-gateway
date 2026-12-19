@@ -1,0 +1,24 @@
+{
+  "name": "mcp-gateway-edge-demo",
+  "private": true,
+  "type": "module",
+  "description": "Public demo of the MCP Gateway on Cloudflare Workers (see README.md).",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --local-upstream localhost:8787",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "gen-key": "node scripts/gen-key.mjs",
+    "new-access-key": "node scripts/new-access-key.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261216.1": true,
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: Open Library API (minimal)
+  version: "1"
+  description: Hand-maintained subset of https://openlibrary.org/developers/api. All endpoints are read-only.
+servers:
+  - url: https://openlibrary.org
+paths:
+  /search.json:
+    get:
+      operationId: searchBooks
+      tags: [search]
+      summary: Search books
+      description: >-
+        Full-text book search. Returns works with title, author_name, first_publish_year, cover_i (cover ID for
+        https://covers.openlibrary.org/b/id/<cover_i>-M.jpg) and key (e.g. /works/OL893414W).
+      parameters:
+        - name: q
+          in: query
+          description: Free-text query, e.g. "dune".
+          schema: { type: string, maxLength: 200, examples: ["dune"] }
+        - name: title
+          in: query
+          schema: { type: string, maxLength: 200 }
+        - name: author
+          in: query
+          schema: { type: string, maxLength: 200 }
+        - name: fields
+          in: query
+          description: Comma-separated fields to return (keeps responses small).
+          schema: { type: string, default: "key,title,author_name,first_publish_year,cover_i,edition_count" }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        "200": { description: Search results }
+  /search/authors.json:
+    get:
+      operationId: searchAuthors
+      tags: [search]
+      summary: Search authors
+      description: Author search. Each result has key (e.g. OL79034A), name, birth_date and top_work.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, maxLength: 200, examples: ["frank herbert"] }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        "200": { description: Search results }
+  /works/{work_id}.json:
+    get:
+      operationId: getWork
+      tags: [books]
+      summary: Get a work
+      description: Description, subjects and covers for a work, e.g. OL893414W.
+      parameters:
+        - name: work_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^OL[0-9]+W$", examples: ["OL893414W"] }
+      responses:
+        "200": { description: The work }
+  /authors/{author_id}.json:
+    get:
+      operationId: getAuthor
+      tags: [authors]
+      summary: Get an author
+      description: Biography, birth date and links for an author, e.g. OL79034A.
+      parameters:
+        - name: author_id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^OL[0-9]+A$", examples: ["OL79034A"] }
+      responses:
+        "200": { description: The author }
+  /isbn/{isbn}.json:
+    get:
+      operationId: getEditionByIsbn
+      tags: [books]
+      summary: Get an edition by ISBN
+      description: Look up a specific edition by ISBN-10 or ISBN-13 (the API redirects to the edition record).
+      parameters:
+        - name: isbn
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9Xx-]{10,17}$", examples: ["9780441013593"] }
+      responses:
+        "200": { description: The edition }
+  /subjects/{subject}.json:
+    get:
+      operationId: getSubject
+      tags: [subjects]
+      summary: Browse a subject
+      description: Popular works for a subject, e.g. science_fiction, love, history.
+      parameters:
+        - name: subject
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9_]{2,60}$", examples: ["science_fiction"] }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        "200": { description: The subject }

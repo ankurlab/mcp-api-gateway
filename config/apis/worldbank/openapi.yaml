@@ -1,0 +1,82 @@
+openapi: 3.1.0
+info:
+  title: World Bank Indicators API v2 (minimal)
+  version: "2"
+  description: Hand-maintained subset of the World Bank Indicators API. Responses are [paging, data] arrays.
+servers:
+  - url: https://api.worldbank.org/v2
+paths:
+  /country:
+    get:
+      operationId: listCountries
+      tags: [countries]
+      summary: List countries
+      description: Countries and aggregates with region, income level and capital city.
+      parameters:
+        - name: region
+          in: query
+          description: Region code filter, e.g. SAS (South Asia), EUU (European Union), SSF (Sub-Saharan Africa).
+          schema: { type: string, maxLength: 3 }
+        - name: incomeLevel
+          in: query
+          description: Income level filter.
+          schema: { type: string, enum: [HIC, UMC, LMC, LIC] }
+        - name: per_page
+          in: query
+          description: Page size.
+          schema: { type: integer, minimum: 1, maximum: 300, default: 50 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: format
+          in: query
+          description: Response format (pinned to json by the gateway).
+          schema: { type: string }
+      responses:
+        "200": { description: Countries }
+  /country/{country_code}:
+    get:
+      operationId: getCountry
+      tags: [countries]
+      summary: Get a country
+      description: Region, income level, capital city and coordinates for one country.
+      parameters:
+        - name: country_code
+          in: path
+          required: true
+          description: ISO 3166 alpha-2 or alpha-3 code, e.g. BD, BGD, JP, DEU.
+          schema: { type: string, pattern: "^[A-Za-z]{2,3}$", examples: ["BD"] }
+        - name: format
+          in: query
+          schema: { type: string }
+      responses:
+        "200": { description: The country }
+  /country/{country_code}/indicator/{indicator}:
+    get:
+      operationId: getIndicator
+      tags: [indicators]
+      summary: Get an indicator time series
+      description: >-
+        Yearly values of a development indicator for a country. Common indicators: SP.POP.TOTL (population),
+        NY.GDP.MKTP.CD (GDP, current US$), NY.GDP.PCAP.CD (GDP per capita), SP.DYN.LE00.IN (life expectancy),
+        EN.GHG.CO2.PC.CE.AR5 (CO2 per capita).
+      parameters:
+        - name: country_code
+          in: path
+          required: true
+          description: ISO 3166 alpha-2 or alpha-3 code, e.g. BD.
+          schema: { type: string, pattern: "^[A-Za-z]{2,3}$", examples: ["BD"] }
+        - name: indicator
+          in: path
+          required: true
+          description: Indicator code, e.g. SP.POP.TOTL.
+          schema: { type: string, pattern: "^[A-Za-z0-9._]{3,40}$", examples: ["SP.POP.TOTL"] }
+        - name: mrv
+          in: query
+          description: Return only the N most recent values.
+          schema: { type: integer, minimum: 1, maximum: 60, default: 5 }
+        - name: format
+          in: query
+          schema: { type: string }
+      responses:
+        "200": { description: The series }

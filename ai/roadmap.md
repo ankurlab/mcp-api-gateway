@@ -2,6 +2,20 @@
 
 Prioritized. When you finish an item, move it to `status.md` and note how it was verified.
 
+## P0: edge demo follow-ups
+
+1. **Dashboard guard rails (owner)**: zone WAF rate-limiting rule for `mcp.demo.ankurlabs.com` and a billing /
+   usage notification (Workers Paid has no hard spend cap). Custom domain, `workers_dev = false` and access keys
+   are done.
+2. **Connect real clients** (Claude custom connector, VS Code, Claude Code) to the demo and record results in
+   `docs/connecting-clients.md`. Only the SDK client has been verified.
+3. **World Bank indicator endpoint** returned 502 for most calls on 2026-12-19. If it stays broken, drop
+   `getIndicator` or swap the API.
+4. Optional: a small admin script to list/rotate access-key hashes (today: `npm run new-access-key` + a manual
+   `wrangler secret put ACCESS_KEY_HASHES` with the full list).
+5. Optional: a Durable Object counter for an exact global daily budget (the binding is approximate); single-use
+   OAuth codes would need KV or a Durable Object.
+
 ## P0: before the first real deployment
 
 1. **Verify the container build and compose stack.**

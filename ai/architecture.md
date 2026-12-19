@@ -28,6 +28,15 @@
 | `audit/logger.py` | JSON logging, audit records, redaction, secret scrubbing. |
 | `web/` | Routes (`/`, `/auth/*`, `/api/me`, `/admin`, health, metadata), Jinja templates, static CSS/JS. |
 
+`demo/export.py`: builds the edge demo bundle (tools + per-persona decisions from the real engine; refuses
+secrets and non-https upstreams).
+
+**Edge demo (`demo/edge`, TypeScript Worker):** `src/index.ts` router, `mcp.ts` stateless JSON-RPC, `auth.ts` +
+`jwt.ts` ES256 tokens, `oauth.ts` stateless AS (DCR/authorize/token as typed JWTs), `pipeline.ts` (mirror of
+`ToolPipeline` + `shape_response`), `executor.ts` (mirror of `tools/executor.py`), `schema.ts`, `ratelimit.ts`.
+Policy is a lookup in `bundle.json`; never add policy logic to the Worker. When you change the executor, pipeline
+or response shaping in Python, mirror it in the Worker (or note why not in `demo/edge/README.md`).
+
 Other folders: `config/` (gateway, policies, `apis/<id>/`), `devtools/` (mock issuer, token helper, MCP client,
 demo, local launcher), `tests/`, `infra/` (Terraform), `.github/workflows/`.
 
@@ -74,5 +83,10 @@ demo, local launcher), `tests/`, `infra/` (Terraform), `.github/workflows/`.
   `http://oidc:8080`. The mock issuer returns server-facing URLs based on the request host, and
   `OIDC_DISCOVERY_URL` points the gateway at the internal address.
 - **CSP is strict** (`default-src 'self'`): no inline scripts, and no `style=""` attributes in templates.
+- **WHATWG URL normalises `%2E%2E` to `..`** (Workers, browsers, `fetch`), unlike httpx. The Worker rejects
+  `.`/`..` path values and checks the segment count; don't port path encoding naively.
+- **`wrangler dev` rewrites Host and Origin** to the custom-domain route unless run with
+  `--local-upstream localhost:8787` (`npm run dev` does this).
+- **CSS class `.skip` is the skip link** (positioned off-screen) in the demo UI; don't reuse it.
 - **Headless Chrome won't render narrower than 500px.** For phone-width screenshots, put the page in a 375px iframe
   (see `working-guide.md`).

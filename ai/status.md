@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-11-29. Phases refer to SPEC.md section 18.
+Last updated: 2026-12-19. Phases refer to SPEC.md section 18.
 
 Legend: **Done** = implemented and verified as described. **Partial** = some parts missing (listed).
 **Not verified** = written, but never run against the real target.
@@ -19,9 +19,22 @@ Legend: **Done** = implemented and verified as described. **Partial** = some par
 | 7 Hardening + extras | OAuth proxy, `entra_obo`, OTel, prod env, alerts, VNet, cosign, e2e | Partial (see below) |
 | 8 Admin UI | read-only policy explorer, then policy editing via PRs | Partial: read-only explorer done; editing not started |
 
+## Public edge demo (2026-12-19)
+
+| Item | State |
+|---|---|
+| 3 more open APIs: `pokeapi`, `worldbank`, `openlibrary` (hand-written specs), rules `data-read`, `library-read`, `pokedex-read` | Done: golden files, policy cases, live calls |
+| `upstream.default_query` (fixed query params, removed from tool schemas) | Done: `test_default_query_is_pinned` |
+| `mcp-gateway export-demo` (`src/mcp_gateway/demo/export.py`) + `demo/personas.yaml` | Done: `tests/unit/test_demo_export.py` (bundle current, decisions = engine, no secrets) |
+| Cloudflare Worker `demo/edge` (MCP endpoint, OAuth AS with DCR + PKCE, playground UI) | Done: 34 vitest tests; `devtools/edge_smoke.py` (MCP SDK client, every persona + full OAuth flow) passed locally and against the deployed Worker |
+| Deployed at `https://mcp.demo.ankurlabs.com` (custom domain; `workers_dev = false`, `preview_urls = false`) | Done (2026-12-19), secrets `SIGNING_JWK` and `ACCESS_KEY_HASHES` set |
+| Guard rails: edge rate-limit bindings + local buckets, global upstream budget, redirect allow-list, body caps, kill switch, `cpu_ms` cap | Done: 42 vitest tests; live: limiter blocks sustained load (~6 req/s accepted after ~10 s), evil redirect refused, 413 on big bodies |
+| Access keys (`src/access.ts`): key required for playground tokens and OAuth consent; `akid` in every token, re-checked at `/oauth/token` and `/mcp` (revocation by removing a hash); fail closed | Done: 49 vitest tests; live smoke (22 checks incl. key refusal and wrong key on consent) passed against `https://mcp.demo.ankurlabs.com` |
+| UI (light only since the access-key change; key card above the personas) | Headless Chrome screenshots: desktop light, consent page with key field; earlier: 500 px; allowed call, blocked call, Pokémon, books, matrix, connect. Not tested in a real Claude/VS Code client yet |
+
 ## Verification evidence
 
-- **Automated tests:** 171 passing (`make test`): unit (config, generator, golden, policy semantics, policy table
+- **Automated tests:** 196 passing (was 171 before the edge demo) (`make test`): unit (config, generator, golden, policy semantics, policy table
   cases, Entra provider, naming/matchers with hypothesis, rate limiter, redaction, serialization, upstream auth)
   and integration (full ASGI app in-process with the MCP SDK client: every auth case in SPEC.md section 16,
   filtering, enforcement of unlisted tools, SSRF, timeouts, truncation, redirects, rate limits, secrets-not-in-logs,

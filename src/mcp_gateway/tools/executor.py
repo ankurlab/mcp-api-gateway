@@ -158,7 +158,7 @@ class Executor:
     ) -> tuple[str, str, list[tuple[str, str]], dict[str, str], dict[str, Any]]:
         rt = self.apis[tool.api_id]
         path = tool.path_template
-        query: list[tuple[str, str]] = []
+        query: list[tuple[str, str]] = list(rt.config.upstream.default_query.items())
         headers: dict[str, str] = dict(rt.config.upstream.default_headers)
         for p in tool.params:
             if p.prop not in args:

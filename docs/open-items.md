@@ -40,6 +40,13 @@ Redis; switch the module to `azurerm_managed_redis` when the region and provider
 There is no maintained OpenAPI document at a stable path in the Open-Meteo repository, so
 `config/apis/open-meteo/openapi.yaml` is a hand-written 3.1 subset of `/v1/forecast`.
 
+## 7. More open APIs (added 2026-12-19)
+
+`pokeapi`, `worldbank` and `openlibrary` use hand-written OpenAPI 3.1 subsets. REST Countries was the first choice
+for country data, but every v3.1 endpoint now redirects to one static file, so the World Bank API is used instead.
+Its indicator endpoint (`/country/{code}/indicator/{id}`) returned HTTP 502 for most requests on 2026-12-19; the
+country endpoints worked. `upstream.default_query` (new) pins `format=json` for it.
+
 ## Deviations from the spec (flagged)
 
 | Spec | Implementation | Why |
@@ -49,6 +56,7 @@ There is no maintained OpenAPI document at a stable path in the Open-Meteo repos
 | 6.2: `openapi.source` may be a URL | `source` is always the vendored file; the URL goes in `openapi.url` | Keeps the "runtime never fetches specs" rule unambiguous |
 | 6.3: `entra_obo`, 5.6 OAuth proxy, Phase 8 admin UI | Not implemented | Phase 7/8 items |
 | 7.4: http upstreams only with `tls_verify: false` and dev mode | Implemented as `tls_verify: false` **and** `ENV=local` | "Dev mode" interpreted as the local environment |
+| Not in spec: public demo | `demo/edge`: a TypeScript Cloudflare Worker that serves `/mcp` from a bundle exported by the Python gateway (`mcp-gateway export-demo`), with demo personas instead of Entra ID, gated by Ankurlabs-issued access keys | Free hosting for a public demo. Policy decisions still come from the Python engine; differences listed in `demo/edge/README.md` |
 | 11.10: custom domain + managed certificate | Custom domain resource created; certificate binding done out of band (documented) | Managed certificate binding isn't fully supported in azurerm |
 
 Not verified in this build (no access from the build machine): the Docker image build and docker-compose run

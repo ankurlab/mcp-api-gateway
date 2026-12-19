@@ -32,3 +32,25 @@
 - { principal: { roles: [] }, tool: open_meteo__forecast, expected: deny }
 - { principal: { roles: [] }, tool: petstore__get_pet, expected: deny }
 - { principal: { roles: [weather.reader] }, tool: open_meteo__forecast, expected: deny } # role names are case-sensitive
+
+# Data.Reader: all World Bank tools, nothing else
+- { principal: { roles: [Data.Reader] }, tool: worldbank__get_country, expected: allow, rule_ids: [data-read] }
+- { principal: { roles: [Data.Reader] }, tool: worldbank__get_indicator, expected: allow }
+- { principal: { roles: [Data.Reader] }, tool: worldbank__list_countries, expected: allow }
+- { principal: { roles: [Data.Reader] }, tool: openlibrary__search_books, expected: deny }
+
+# Library.Reader: all Open Library tools (all GET)
+- { principal: { roles: [Library.Reader] }, tool: openlibrary__search_books, expected: allow, rule_ids: [library-read] }
+- { principal: { roles: [Library.Reader] }, tool: openlibrary__get_edition_by_isbn, expected: allow }
+- { principal: { roles: [Library.Reader] }, tool: pokeapi__get_pokemon, expected: deny }
+
+# Pokedex.Reader: Pokémon list/details and types; species and abilities are default-denied
+- { principal: { roles: [Pokedex.Reader] }, tool: pokeapi__get_pokemon, expected: allow, rule_ids: [pokedex-read] }
+- { principal: { roles: [Pokedex.Reader] }, tool: pokeapi__list_pokemon, expected: allow }
+- { principal: { roles: [Pokedex.Reader] }, tool: pokeapi__get_type, expected: allow }
+- { principal: { roles: [Pokedex.Reader] }, tool: pokeapi__get_pokemon_species, expected: deny }
+- { principal: { roles: [Pokedex.Reader] }, tool: pokeapi__get_ability, expected: deny }
+
+# Gateway.Admin reaches the new APIs too
+- { principal: { roles: [Gateway.Admin] }, tool: pokeapi__get_ability, expected: allow, rule_ids: [admins-everything] }
+- { principal: { roles: [Gateway.Admin] }, tool: worldbank__get_indicator, expected: allow }

@@ -14,6 +14,12 @@ principals: # named groupings, reusable in rules (OR across roles / groups / use
     groups: ["00000000-0000-0000-0000-00000000a001"] # Entra group object IDs (prefer app roles)
   gateway_admins:
     roles: ["Gateway.Admin"]
+  data_readers:
+    roles: ["Data.Reader"]
+  library_readers:
+    roles: ["Library.Reader"]
+  pokedex_readers:
+    roles: ["Pokedex.Reader"]
 
 rules:
   - id: weather-read
@@ -39,6 +45,29 @@ rules:
     effect: allow
     api: petstore
     tools: ["petstore__*"]
+
+  - id: data-read
+    description: "Data readers can use the World Bank country and indicator tools"
+    principals: [data_readers]
+    effect: allow
+    api: worldbank
+
+  - id: library-read
+    description: "Library readers can search and read Open Library books and authors"
+    principals: [library_readers]
+    effect: allow
+    api: openlibrary
+    endpoints:
+      - { method: "GET", path: "/**" }
+
+  - id: pokedex-read
+    description: "Pokédex readers can look up Pokémon and types (not species or abilities)"
+    principals: [pokedex_readers]
+    effect: allow
+    api: pokeapi
+    endpoints:
+      - { method: "GET", path: "/api/v2/pokemon/**" }
+      - { method: "GET", path: "/api/v2/type/*" }
 
   - id: admins-everything
     description: "Gateway admins can use every tool (deletes are still blocked below)"

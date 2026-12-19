@@ -466,6 +466,13 @@
           "title": "Default Headers",
           "type": "object"
         },
+        "default_query": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Default Query",
+          "type": "object"
+        },
         "forward_headers": {
           "items": {
             "type": "string"

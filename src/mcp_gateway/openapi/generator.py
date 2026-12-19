@@ -142,6 +142,7 @@ def generate_tools(api: ApiConfig, spec: OpenApiDocument, *, separator: str = "_
     if isinstance(api.upstream_auth, ApiKeyAuth) and api.upstream_auth.in_ == "header":
         extra_denied.add(api.upstream_auth.name.lower())
     forward = {h.lower() for h in api.upstream.forward_headers}
+    fixed_query = set(api.upstream.default_query)
 
     for path, raw_item in spec.doc["paths"].items():
         item = spec.resolve(raw_item)
@@ -198,6 +199,8 @@ def generate_tools(api: ApiConfig, spec: OpenApiDocument, *, separator: str = "_
             for (pname, loc), p in merged.items():
                 if loc == "header" and is_denied_header(pname, extra_denied) and pname.lower() not in forward:
                     continue
+                if loc == "query" and pname in fixed_query:
+                    continue  # pinned by upstream.default_query
                 if loc in ("path", "query", "header"):
                     entries.append((p, loc))  # type: ignore[arg-type]
             base_names = [PROP_NAME_RE.sub("_", p["name"]) for p, _ in entries]

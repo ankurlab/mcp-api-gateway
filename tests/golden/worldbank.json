@@ -1,0 +1,194 @@
+[
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "List countries\n\nCountries and aggregates with region, income level and capital city.\n\nHTTP: GET /country",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "incomeLevel": {
+          "description": "Income level filter.",
+          "enum": [
+            "HIC",
+            "UMC",
+            "LMC",
+            "LIC"
+          ],
+          "type": "string"
+        },
+        "page": {
+          "default": 1,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "per_page": {
+          "default": 50,
+          "description": "Page size.",
+          "maximum": 300,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "region": {
+          "description": "Region code filter, e.g. SAS (South Asia), EUU (European Union), SSF (Sub-Saharan Africa).",
+          "maxLength": 3,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "worldbank__list_countries",
+    "params": [
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "region",
+        "required": false,
+        "style": "form",
+        "wire_name": "region"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "incomeLevel",
+        "required": false,
+        "style": "form",
+        "wire_name": "incomeLevel"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "per_page",
+        "required": false,
+        "style": "form",
+        "wire_name": "per_page"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "page",
+        "required": false,
+        "style": "form",
+        "wire_name": "page"
+      }
+    ],
+    "path": "/country",
+    "title": "List countries"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get a country\n\nRegion, income level, capital city and coordinates for one country.\n\nHTTP: GET /country/{country_code}",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "country_code": {
+          "description": "ISO 3166 alpha-2 or alpha-3 code, e.g. BD, BGD, JP, DEU.",
+          "examples": [
+            "BD"
+          ],
+          "pattern": "^[A-Za-z]{2,3}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "country_code"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "worldbank__get_country",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "country_code",
+        "required": true,
+        "style": "simple",
+        "wire_name": "country_code"
+      }
+    ],
+    "path": "/country/{country_code}",
+    "title": "Get a country"
+  },
+  {
+    "annotations": {
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "body": null,
+    "description": "Get an indicator time series\n\nYearly values of a development indicator for a country. Common indicators: SP.POP.TOTL (population), NY.GDP.MKTP.CD (GDP, current US$), NY.GDP.PCAP.CD (GDP per capita), SP.DYN.LE00.IN (life expectancy), EN.GHG.CO2.PC.CE.AR5 (CO2 per capita).\n\nHTTP: GET /country/{country_code}/indicator/{indicator}",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "country_code": {
+          "description": "ISO 3166 alpha-2 or alpha-3 code, e.g. BD.",
+          "examples": [
+            "BD"
+          ],
+          "pattern": "^[A-Za-z]{2,3}$",
+          "type": "string"
+        },
+        "indicator": {
+          "description": "Indicator code, e.g. SP.POP.TOTL.",
+          "examples": [
+            "SP.POP.TOTL"
+          ],
+          "pattern": "^[A-Za-z0-9._]{3,40}$",
+          "type": "string"
+        },
+        "mrv": {
+          "default": 5,
+          "description": "Return only the N most recent values.",
+          "maximum": 60,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "country_code",
+        "indicator"
+      ],
+      "type": "object"
+    },
+    "method": "GET",
+    "name": "worldbank__get_indicator",
+    "params": [
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "country_code",
+        "required": true,
+        "style": "simple",
+        "wire_name": "country_code"
+      },
+      {
+        "explode": false,
+        "location": "path",
+        "prop": "indicator",
+        "required": true,
+        "style": "simple",
+        "wire_name": "indicator"
+      },
+      {
+        "explode": true,
+        "location": "query",
+        "prop": "mrv",
+        "required": false,
+        "style": "form",
+        "wire_name": "mrv"
+      }
+    ],
+    "path": "/country/{country_code}/indicator/{indicator}",
+    "title": "Get an indicator time series"
+  }
+]

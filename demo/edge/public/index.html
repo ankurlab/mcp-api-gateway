@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP Gateway · Live demo</title>
+  <meta name="description" content="Turn any OpenAPI-described HTTP API into a policy-enforced remote MCP server. Pick a persona and watch default-deny RBAC, SSRF guards, rate limits and audit work live.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta property="og:title" content="MCP Gateway · Live demo">
+  <meta property="og:description" content="OpenAPI in, secure MCP tools out. Try the policy-enforced gateway live.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#playground">Skip to the playground</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="MCP Gateway home">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>MCP Gateway</span>
+        <span class="pill">live demo</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#playground">Playground</a>
+        <a href="#policies">Policies</a>
+        <a href="#connect">Connect</a>
+        <a href="#how">How it works</a>
+      </nav>
+      <span class="status" id="edge-status"><span class="dot" aria-hidden="true"></span><span>connecting…</span></span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ======================================================== hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Model Context Protocol · OpenAPI · Zero trust</p>
+          <h1>Any HTTP API,<br><span class="grad">safely in your AI's hands.</span></h1>
+          <p class="lede">The gateway turns OpenAPI specs into MCP tools and puts a policy engine in front of every call:
+            default-deny RBAC, schema validation, SSRF guards, rate limits and an audit trail.
+            Sign in as a persona below and watch the same tools appear, disappear and get blocked.</p>
+          <div class="cta">
+            <a class="btn primary" href="#playground">Try the playground</a>
+            <a class="btn" href="#connect">Connect Claude or VS Code</a>
+          </div>
+          <dl class="stats" id="stats">
+            <div><dt>APIs</dt><dd data-stat="apis">5</dd></div>
+            <div><dt>Tools</dt><dd data-stat="tools">26</dd></div>
+            <div><dt>Policy rules</dt><dd data-stat="rules">8</dd></div>
+            <div><dt>Secrets in the browser</dt><dd>0</dd></div>
+          </dl>
+        </div>
+
+        <div class="flow" aria-label="Diagram: MCP clients call the gateway, which checks each request before calling the upstream APIs">
+          <div class="flow-col">
+            <p class="flow-label">MCP clients</p>
+            <div class="chip-stack">
+              <span class="node">Claude</span><span class="node">VS Code</span><span class="node">Cursor</span><span class="node">Agents</span>
+            </div>
+          </div>
+          <div class="flow-wire" aria-hidden="true"><span></span></div>
+          <div class="flow-core">
+            <p class="flow-label">Gateway</p>
+            <ol class="checks">
+              <li><span class="ck"></span>OIDC token · Entra ID</li>
+              <li><span class="ck"></span>Policy · default deny</li>
+              <li><span class="ck"></span>Rate limit</li>
+              <li><span class="ck"></span>Schema validation</li>
+              <li><span class="ck"></span>SSRF guard</li>
+              <li><span class="ck"></span>Audit log</li>
+            </ol>
+          </div>
+          <div class="flow-wire" aria-hidden="true"><span></span></div>
+          <div class="flow-col">
+            <p class="flow-label">Upstream APIs</p>
+            <div class="chip-stack" id="flow-apis">
+              <span class="node api">Open-Meteo</span><span class="node api">World Bank</span><span class="node api">Open Library</span><span class="node api">PokéAPI</span><span class="node api">Petstore</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== playground -->
+    <section id="playground" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Playground</p>
+          <h2>One gateway, different people, different tools</h2>
+          <p class="muted">Every call below is a real MCP request to <code>/mcp</code> with a signed token. The gateway decides what each persona can see and do.</p>
+        </div>
+
+        <noscript><p class="notice">The playground needs JavaScript. You can still connect an MCP client (see <a href="#connect">Connect</a>).</p></noscript>
+
+        <form class="access panel" id="access-form" autocomplete="off">
+          <div class="access-text">
+            <span class="lock" aria-hidden="true"></span>
+            <div>
+              <strong id="access-title">The live demo is invite-only</strong>
+              <p class="muted small" id="access-help">Enter your access key to sign in as a persona. No key? <a href="https://ankurlabs.com" target="_blank" rel="noopener">Contact Ankurlabs</a> and we'll send you one.</p>
+            </div>
+          </div>
+          <div class="access-input" id="access-input">
+            <label class="visually-hidden" for="access-key">Access key</label>
+            <input id="access-key" type="password" placeholder="ankur-xxxxx-xxxxx-xxxxx-xxxxx" minlength="8" maxlength="200" required aria-describedby="access-help">
+            <button class="btn primary" type="submit">Unlock</button>
+          </div>
+          <div class="access-ok" id="access-ok" hidden>
+            <span class="pill">key accepted</span>
+            <button class="btn ghost sm" type="button" id="access-forget">Forget key</button>
+          </div>
+        </form>
+
+        <div class="step-title"><span class="num">1</span> Sign in as</div>
+        <div class="personas" id="personas" role="radiogroup" aria-label="Demo personas"></div>
+
+        <div class="session" id="session" hidden>
+          <div class="session-main">
+            <span class="avatar sm" id="session-avatar"></span>
+            <div>
+              <strong id="session-name"></strong>
+              <span class="muted" id="session-detail"></span>
+            </div>
+          </div>
+          <details class="claims">
+            <summary>Token claims</summary>
+            <pre id="session-claims"></pre>
+          </details>
+        </div>
+
+        <div class="play-grid">
+          <div class="panel catalog-panel">
+            <div class="panel-head">
+              <div class="step-title inline"><span class="num">2</span> Pick a tool</div>
+              <span class="count-badge" id="visible-count"></span>
+            </div>
+            <div class="catalog-tools">
+              <input type="search" id="tool-filter" placeholder="Filter tools…" aria-label="Filter tools">
+              <label class="toggle"><input type="checkbox" id="show-denied" checked> Show blocked</label>
+            </div>
+            <div id="catalog" class="catalog"></div>
+          </div>
+
+          <div class="panel run-panel">
+            <div id="tool-empty" class="empty">
+              <div class="empty-art" aria-hidden="true"></div>
+              <p><strong id="empty-title">Pick a persona, then a tool.</strong></p>
+              <p class="muted">Blocked tools stay in the list on purpose: try one and see what the gateway answers.</p>
+            </div>
+
+            <div id="tool-view" hidden>
+              <div class="tool-head">
+                <div>
+                  <div class="tool-meta"><span class="method" id="tv-method"></span><code id="tv-path"></code></div>
+                  <h3 id="tv-title"></h3>
+                  <code class="tool-name" id="tv-name"></code>
+                </div>
+                <div class="verdict" id="tv-verdict"></div>
+              </div>
+              <p class="tool-desc" id="tv-desc"></p>
+              <div class="chips" id="tv-annotations"></div>
+
+              <form id="tool-form" class="tool-form" novalidate>
+                <div class="form-head">
+                  <span class="step-title inline"><span class="num">3</span> Arguments</span>
+                  <div class="form-actions">
+                    <button type="button" class="btn ghost sm" id="preset-btn">Use example</button>
+                    <button type="button" class="btn ghost sm" id="json-toggle" aria-pressed="false">Edit as JSON</button>
+                  </div>
+                </div>
+                <div id="fields" class="fields"></div>
+                <textarea id="args-json" class="args-json" spellcheck="false" hidden aria-label="Arguments as JSON"></textarea>
+                <div class="run-row">
+                  <button type="submit" class="btn primary" id="run-btn">Run tool</button>
+                  <span class="muted small" id="run-hint"></span>
+                </div>
+              </form>
+
+              <div id="result" class="result" hidden>
+                <div class="trace-wrap">
+                  <p class="trace-title">Request trace</p>
+                  <ol class="trace" id="trace"></ol>
+                  <p class="trace-note" id="trace-note" hidden></p>
+                </div>
+                <div class="tabs" role="tablist">
+                  <button role="tab" class="tab" aria-selected="true" data-tab="preview">Preview</button>
+                  <button role="tab" class="tab" aria-selected="false" data-tab="text">What the AI sees</button>
+                  <button role="tab" class="tab" aria-selected="false" data-tab="raw">JSON-RPC</button>
+                </div>
+                <div class="tab-panels">
+                  <div data-panel="preview" id="preview" class="preview"></div>
+                  <pre data-panel="text" id="out-text" class="code" hidden></pre>
+                  <div data-panel="raw" hidden class="raw">
+                    <p class="raw-label">Request</p><pre id="raw-req" class="code"></pre>
+                    <p class="raw-label">Response</p><pre id="raw-res" class="code"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== policies -->
+    <section id="policies" class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Policies as code</p>
+          <h2>Who can call what, and why</h2>
+          <p class="muted">Rules live in <code>config/policies.yaml</code> and match HTTP method + path template, never the concrete URL.
+            Explicit deny beats allow. Anything not allowed is denied. This matrix comes from the same engine that serves production.</p>
+        </div>
+        <div class="matrix-wrap panel">
+          <table class="matrix" id="matrix"></table>
+        </div>
+        <div class="rules" id="rules"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================== connect -->
+    <section id="connect" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Bring your own client</p>
+          <h2>Connect a real MCP client</h2>
+          <p class="muted">This is a standard remote MCP server (Streamable HTTP) with OAuth 2.1, PKCE and dynamic client registration.
+            When your client opens the sign-in page, enter your access key and pick a persona.
+            No key? <a href="https://ankurlabs.com" target="_blank" rel="noopener">Contact Ankurlabs</a>.</p>
+        </div>
+        <div class="endpoint panel">
+          <span class="muted">Server URL</span>
+          <code id="mcp-url">https://mcp.demo.ankurlabs.com/mcp</code>
+          <button class="btn sm" type="button" data-copy="#mcp-url">Copy</button>
+        </div>
+        <div class="connect panel">
+          <div class="tabs" role="tablist" id="connect-tabs">
+            <button role="tab" class="tab" aria-selected="true" data-ctab="claude">Claude</button>
+            <button role="tab" class="tab" aria-selected="false" data-ctab="code">Claude Code</button>
+            <button role="tab" class="tab" aria-selected="false" data-ctab="vscode">VS Code</button>
+            <button role="tab" class="tab" aria-selected="false" data-ctab="inspector">MCP Inspector</button>
+            <button role="tab" class="tab" aria-selected="false" data-ctab="curl">curl</button>
+          </div>
+          <div class="ctab" data-cpanel="claude">
+            <ol class="steps">
+              <li>Open <strong>Settings → Connectors</strong> in Claude and choose <strong>Add custom connector</strong>.</li>
+              <li>Paste the server URL above and save.</li>
+              <li>Click <strong>Connect</strong>, then enter your access key and pick a persona on the sign-in page.</li>
+              <li>Ask something like <em>"What's the 3-day forecast for Dhaka?"</em> or <em>"Find books by Ursula K. Le Guin"</em>.</li>
+            </ol>
+          </div>
+          <div class="ctab" data-cpanel="code" hidden>
+            <pre class="code" data-fill="cmd-code"></pre>
+            <p class="muted small">Then run <code>/mcp</code> inside Claude Code and choose <em>Authenticate</em>.</p>
+          </div>
+          <div class="ctab" data-cpanel="vscode" hidden>
+            <p class="muted small">Add this to <code>.vscode/mcp.json</code> and press <em>Start</em>. VS Code opens the sign-in page.</p>
+            <pre class="code" data-fill="cmd-vscode"></pre>
+          </div>
+          <div class="ctab" data-cpanel="inspector" hidden>
+            <pre class="code" data-fill="cmd-inspector"></pre>
+            <p class="muted small">Choose <em>Streamable HTTP</em>, then <em>Open Auth Settings → Quick OAuth Flow</em>.</p>
+          </div>
+          <div class="ctab" data-cpanel="curl" hidden>
+            <p class="muted small">Unlock the playground with your access key and pick a persona first, then copy a ready-made command with your demo token:</p>
+            <pre class="code" data-fill="cmd-curl"></pre>
+            <button class="btn sm" type="button" data-copy="[data-fill=cmd-curl]">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== how -->
+    <section id="how" class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Under the hood</p>
+          <h2>How it works</h2>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon i-spec" aria-hidden="true"></div>
+            <h3>OpenAPI in, tools out</h3>
+            <p>Drop a spec and an <code>api.yaml</code> into <code>config/apis/</code>. Operations become typed MCP tools with JSON Schema inputs, readable names and read-only/destructive hints.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon i-lock" aria-hidden="true"></div>
+            <h3>Default-deny RBAC</h3>
+            <p>Entra ID app roles and groups map to rules on method + path. <code>tools/list</code> only shows what you may call, and <code>tools/call</code> re-checks every time. A blocked tool looks exactly like a missing one.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon i-shield" aria-hidden="true"></div>
+            <h3>Defence in depth</h3>
+            <p>Fixed base URLs, encoded path params, host allow-lists re-checked on every redirect, https only, response size caps and timeouts. The user's token never reaches an upstream.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon i-log" aria-hidden="true"></div>
+            <h3>Audited and observable</h3>
+            <p>One structured record per call: who, which tool, which rule, the outcome and the latency. Arguments are off by default, secrets are scrubbed, and denials can raise alerts.</p>
+          </article>
+        </div>
+
+        <div class="compare panel">
+          <h3>This demo vs. a production deployment</h3>
+          <table>
+            <thead><tr><th></th><th>This demo</th><th>Production</th></tr></thead>
+            <tbody>
+              <tr><th>Identity</th><td>Demo personas, 1-hour ES256 tokens</td><td>Entra ID (or any OIDC provider), app roles and groups</td></tr>
+              <tr><th>Runtime</th><td>Cloudflare Worker (TypeScript edge port)</td><td>Python gateway on Azure Container Apps</td></tr>
+              <tr><th>Policy</th><td>Decisions precomputed per persona by the real Python engine</td><td>Evaluated live per request</td></tr>
+              <tr><th>Rate limits</th><td>Best effort, per edge isolate</td><td>Redis token buckets shared by all replicas</td></tr>
+              <tr><th>Secrets</th><td>None. Only keyless public APIs</td><td>Key Vault references, managed identity</td></tr>
+              <tr><th>Audit</th><td>Cloudflare Workers Logs</td><td>Log Analytics + alert rules</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span><span class="logo-mark sm" aria-hidden="true"></span> MCP Gateway Template · live demo</span>
+      <span class="muted">Data from Open-Meteo, World Bank, Open Library, PokéAPI and Swagger Petstore. No personal data is stored.</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -98,6 +98,27 @@ gen-schemas: ## Regenerate schemas/*.json from the Pydantic models
 update-golden: ## Regenerate golden tool files
 	uv run pytest tests/unit/test_golden.py --update-golden
 
+.PHONY: demo-export
+demo-export: ## Rebuild the edge demo bundle (demo/edge/src/bundle.json) from config/
+	uv run mcp-gateway export-demo
+
+.PHONY: demo-edge
+demo-edge: demo-export ## Run the edge demo locally with wrangler (http://localhost:8787)
+	cd demo/edge && npm install && npm run dev
+
+.PHONY: demo-edge-test
+demo-edge-test: ## Typecheck and test the edge demo Worker
+	cd demo/edge && npx tsc --noEmit && npx vitest run
+
+.PHONY: demo-edge-smoke
+demo-edge-smoke: ## SDK smoke test against an edge demo: make demo-edge-smoke URL=https://mcp.demo.ankurlabs.com
+	uv run python devtools/edge_smoke.py --url "$(or $(URL),http://localhost:8787)"
+
+.PHONY: demo-edge-deploy
+demo-edge-deploy: ## Deploy the edge demo to Cloudflare (needs `wrangler login` and the SIGNING_JWK secret)
+	uv run mcp-gateway export-demo --check
+	cd demo/edge && npx tsc --noEmit && npx vitest run && npx wrangler deploy
+
 .PHONY: docker-build
 docker-build: ## Build the production image
 	docker build -t mcp-gateway:local .

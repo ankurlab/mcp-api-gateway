@@ -1,0 +1,58 @@
+# Cloudflare Workers (free plan) deployment of the public MCP Gateway demo. See README.md.
+name = "mcp-gateway-demo"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+# Only the custom domain serves the demo, so every request passes the zone's WAF rate-limiting rule first
+# (requests blocked there never invoke the Worker and are never billed).
+workers_dev = false
+preview_urls = false
+
+# Custom domain: Cloudflare creates the DNS record and certificate for this host automatically,
+# because the ankurlabs.com zone is in the same account.
+routes = [{ pattern = "mcp.demo.ankurlabs.com", custom_domain = true }]
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "none"
+# Dynamic routes always hit the Worker; everything else is served from public/ first.
+run_worker_first = ["/mcp", "/mcp/*", "/api/*", "/oauth/*", "/.well-known/*"]
+
+[vars]
+ENVIRONMENT = "production"
+# Kill switch: "1" makes every dynamic route answer 503 instantly (static pages keep working).
+DEMO_DISABLED = "0"
+# Where the "Contact Ankurlabs for an access key" links point.
+CONTACT_URL = "https://ankurlabs.com"
+
+# CPU cap per request. Enforced on Workers Paid (protects against billed CPU); harmless on Free (10 ms).
+[limits]
+cpu_ms = 50
+
+# Edge-wide rate limits (Cloudflare rate-limiting binding; per location, approximate). Keep in sync with
+# LIMITS in src/guard.ts. Period must be 10 or 60 seconds.
+[[ratelimits]]
+name = "RL_REQUESTS"   # every dynamic request, per IP
+namespace_id = "7301"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_AUTH"       # demo token minting, DCR, OAuth token endpoint, per IP
+namespace_id = "7302"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "RL_TOOLS"      # tools/call that may reach an upstream API, per IP
+namespace_id = "7303"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "RL_UPSTREAM"   # tools/call that may reach an upstream API, all callers together
+namespace_id = "7304"
+simple = { limit = 600, period = 60 }
+
+[observability]
+enabled = true
+
+# Secret (wrangler secret put ACCESS_KEY_HASHES): comma-separated SHA-256 hex of the demo access keys. `npm run new-access-key`.
+# Secret (wrangler secret put SIGNING_JWK): ES256 private JWK used to sign demo tokens. `npm run gen-key`.

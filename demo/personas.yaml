@@ -1,0 +1,41 @@
+# Demo personas for the public edge demo (demo/edge). Each persona is a fixed set of app roles; the exporter
+# (`mcp-gateway export-demo`) runs the real policy engine for every persona x tool and bakes the decisions
+# into demo/edge/src/bundle.json. Roles here must be ones config/policies.yaml knows about.
+title: "MCP Gateway"
+
+# APIs whose upstream credential is dropped from the public demo. Only list an API here if it works without
+# its credential (the public Swagger Petstore ignores the api_key). The exporter refuses any other API whose
+# upstream_auth is not `none`, so no secret reference ever reaches the bundle.
+drop_upstream_auth: [petstore]
+
+personas:
+  - id: alice
+    name: Alice
+    title: Data analyst
+    roles: [Weather.Reader, Data.Reader]
+    blurb: Forecasts and country statistics. No pet store, no books.
+  - id: bob
+    name: Bob
+    title: Support agent
+    roles: [Pets.Reader, Library.Reader]
+    blurb: Can look up pets and books, but can't change anything.
+  - id: carol
+    name: Carol
+    title: Store manager
+    roles: [Pets.Admin]
+    blurb: Full pet store access, except the DELETE endpoints, which nobody gets.
+  - id: erin
+    name: Erin
+    title: Game designer
+    roles: [Pokedex.Reader]
+    blurb: Pokémon and types only; species and abilities fall through to default deny.
+  - id: dave
+    name: Dave
+    title: New hire
+    roles: []
+    blurb: No app roles yet, so the gateway lists zero tools.
+  - id: admin
+    name: Avery
+    title: Gateway admin
+    roles: [Gateway.Admin]
+    blurb: Every tool on every API, and still no deletes.

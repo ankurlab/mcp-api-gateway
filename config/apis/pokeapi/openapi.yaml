@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info:
+  title: PokéAPI (minimal)
+  version: "2"
+  description: Hand-maintained subset of https://pokeapi.co/docs/v2. All endpoints are read-only.
+servers:
+  - url: https://pokeapi.co
+components:
+  parameters:
+    idOrName:
+      name: id_or_name
+      in: path
+      required: true
+      description: Numeric ID or lowercase name, e.g. 25 or "pikachu".
+      schema: { type: string, minLength: 1, maxLength: 64, examples: ["pikachu"] }
+paths:
+  /api/v2/pokemon:
+    get:
+      operationId: listPokemon
+      tags: [pokemon]
+      summary: List Pokémon (paginated)
+      description: Returns a page of Pokémon names and resource URLs.
+      parameters:
+        - name: limit
+          in: query
+          description: Page size (1-100).
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: offset
+          in: query
+          description: Number of items to skip.
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200": { description: A page of Pokémon }
+  /api/v2/pokemon/{id_or_name}:
+    get:
+      operationId: getPokemon
+      tags: [pokemon]
+      summary: Get a Pokémon
+      description: Stats, types, abilities, sprites and moves for one Pokémon.
+      parameters: [{ $ref: "#/components/parameters/idOrName" }]
+      responses:
+        "200": { description: The Pokémon }
+        "404": { description: Not found }
+  /api/v2/pokemon-species/{id_or_name}:
+    get:
+      operationId: getPokemonSpecies
+      tags: [pokemon]
+      summary: Get a Pokémon species
+      description: Species data such as flavor text, habitat, evolution chain and capture rate.
+      parameters: [{ $ref: "#/components/parameters/idOrName" }]
+      responses:
+        "200": { description: The species }
+  /api/v2/type/{id_or_name}:
+    get:
+      operationId: getType
+      tags: [types]
+      summary: Get a type
+      description: Damage relations (strong/weak against) and the Pokémon of an elemental type such as "electric".
+      parameters: [{ $ref: "#/components/parameters/idOrName" }]
+      responses:
+        "200": { description: The type }
+  /api/v2/ability/{id_or_name}:
+    get:
+      operationId: getAbility
+      tags: [abilities]
+      summary: Get an ability
+      description: Effect text and the Pokémon that can have an ability such as "static".
+      parameters: [{ $ref: "#/components/parameters/idOrName" }]
+      responses:
+        "200": { description: The ability }
